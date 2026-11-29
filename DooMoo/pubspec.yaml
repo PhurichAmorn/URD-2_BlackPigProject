@@ -78,6 +78,7 @@ flutter:
     - assets/icons/ArrowLeftBlack.svg
     - assets/icons/application-icon.png
     - assets/models/rf_detr_pig.onnx
+    - assets/models/depthpro2-b_768x576.onnx
     - assets/models/yolov8_pig.onnx
 
   # An image asset can refer to one or more resolution-specific "variants", see

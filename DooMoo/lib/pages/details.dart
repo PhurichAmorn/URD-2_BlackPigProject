@@ -127,6 +127,7 @@ class _DetailsPageState extends State<DetailsPage> {
                     selectedPigIndex: _selectedPigIndex,
                     onReset: _selectedPigIndex != null ? _resetSelection : null,
                     cameraMetadata: widget.cameraMetadata,
+                    imagePath: widget.imagePath,
                   ),
                   if (AppConfig.debugMode) ...[
                     SizedBox(height: ResponsiveUtils.height(context, 3)),

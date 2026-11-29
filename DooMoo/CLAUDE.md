@@ -12,28 +12,31 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 # Install dependencies
 flutter pub get
 
-# Run on connected device
-flutter run
+# Run on connected device (dev flavor — shows debug features)
+flutter run --flavor dev --dart-define=APP_FLAVOR=dev
 
-# Run on specific emulator
-flutter run -d emulator-5554
+# Run production flavor (clean UI, debug features hidden in release)
+flutter run --flavor prod --dart-define=APP_FLAVOR=prod
 
 # Run tests
 flutter test
 
 # Run a single test file
-flutter test test/widget_test.dart
+flutter test test/weight_calculation_test.dart
 
 # Static analysis / lint
 flutter analyze
 
-# Build release APK
-flutter clean && flutter build apk --release
-# Output: build/app/outputs/flutter-apk/app-release.apk
+# Build release APK (prod flavor)
+flutter clean && flutter build apk --release --flavor prod --dart-define=APP_FLAVOR=prod
+# Output: build/app/outputs/flutter-apk/app-prod-release.apk
 
 # Build Android App Bundle (for Play Store)
-flutter clean && flutter build appbundle --release
+flutter clean && flutter build appbundle --release --flavor prod --dart-define=APP_FLAVOR=prod
+# Output: build/app/outputs/bundle/prodRelease/app-prod-release.aab
 ```
+
+See `README.md` for the full flavor/build matrix.
 
 ## Architecture
 
@@ -54,7 +57,7 @@ MyApp
 - `lib/components/` — Widget components scoped by page (`HomePage/`, `DetailsPage/`)
 - `lib/services/` — `yolo_detector.dart` (YOLOv8 ONNX detection), `pig_detector.dart` (RF-DETR ONNX segmentation)
 - `lib/models/` — `detection_result.dart` (PigDetection, DetectionResult)
-- `lib/utils/` — Shared utilities: `camera_metadata.dart` (EXIF + platform channel), `image_preprocessing.dart`, `responsive.dart`
+- `lib/utils/` — `camera_metadata.dart` (EXIF + platform channel), `pig_measurements.dart` (PCA-based length/width extraction from mask), `pig_math.dart` (pinhole-camera conversions + weight regression), `image_preprocessing.dart`, `responsive.dart`, `config.dart` (`AppConfig`), `flavor.dart` (`Flavor`)
 
 ### Pig Detection Pipeline
 
@@ -78,17 +81,25 @@ Two-stage pipeline:
 
 `PigInfo` (in `lib/components/DetailsPage/PigInfo.dart`) is a StatefulWidget that:
 1. User selects a detected pig by tapping its bounding box
-2. User inputs camera-to-pig distance in **meters**
-3. Converts pixel measurements to real-world size using pinhole camera model:
-   - Horizontal: `real_size = (pixel_width × sensorWidth / imageWidth × distance) / focalLength`
-   - Vertical: `real_size = (pixel_height × sensorHeight / imageHeight × distance) / focalLength`
-4. Outputs measurements in **cm**
-5. Estimates weight using regression model:
+2. `PigMeasurements.fromMask` (`lib/utils/pig_measurements.dart`) runs PCA on the segmentation mask edge pixels to get body length plus **distinct** chest/abdominal/hip widths (measured at fixed fractions along the main axis). If no mask is available yet (YOLO-only detection), all three widths fall back to the bounding-box height.
+3. User inputs camera-to-pig distance in **meters** — this is a manual text field; see "Height/distance input" below.
+4. Converts pixel measurements to real-world size via the pinhole camera model (`PigMath.pixelToMm`), using EXIF/Camera2 focal length + sensor size + the distance value.
+5. Estimates weight (`PigMath.estimateWeightKg`):
    ```
    Weight(kg) = -21.95431 + 0.31079(Body Length cm) + 0.43166(Chest Width cm)
               + 0.47990(Abdominal Width cm) + 0.42656(Hip Width cm)
    ```
-   Note: Currently Chest/Abdominal/Hip widths all use bounding box height (single width measurement).
+
+#### Height/distance input
+
+Manual entry is the shipped, user-facing path. There is also a geometric auto-estimate (`PigMath.estimateHeightGeometric` + `_autoEstimateHeight` in `PigInfo.dart`) that back-solves distance from the pinhole formula using a fixed average pig length/chest reference (not breed-specific). **This auto-estimate is folded for now** — it's gated behind `AppConfig.debugMode` (dev flavor / debug builds only, see below) and is not exposed to end users. Don't build on top of it or promote it to prod without an explicit decision to un-fold it.
+
+### App Flavors & Debug Gating
+
+The app uses Flutter flavors (`lib/utils/flavor.dart`, set via `--dart-define=APP_FLAVOR=dev|prod`) plus `AppConfig.debugMode` (`lib/utils/config.dart`, true when `kDebugMode || Flavor.isDev`) to gate developer-only UI: camera metadata panel, PCA overlay, the auto height-estimate button, etc.
+- **Dev flavor**: debug features visible by default, even in release builds — used for internal testing.
+- **Prod flavor**: debug features hidden in release builds, visible only under `flutter run` (debug build).
+- Debug features can also be toggled at runtime by long-pressing the "รายละเอียด" title on `DetailsPage`.
 
 ### Camera Metadata Pipeline
 
@@ -97,7 +108,7 @@ Two-stage pipeline:
 2. Parses EXIF tags (focal length, f-number, ISO, sensor dimensions)
 3. Falls back to native platform channel `"camera_info"` for hardware sensor size
    - Android: `android/app/src/main/kotlin/com/example/blackpig/MainActivity.kt` (Camera2 API `SENSOR_INFO_PHYSICAL_SIZE`)
-   - iOS: `ios/Runner/AppDelegate.swift` (AVFoundation)
+   - iOS: `ios/Runner/AppDelegate.swift` (AVFoundation) — currently returns a stubbed `0.0` for sensor width/height, real lookup not implemented
 4. Returns a `CameraMetadata` object passed via route arguments to `DetailsPage`
 
 `CameraMetadataCache` persists hardware metadata to the app documents directory to avoid repeated native calls.
@@ -116,18 +127,15 @@ No external state management library. Pages use minimal `StatefulWidget`. Data i
 |---|---|
 | Image pick / camera | `image_picker ^1.2.0` |
 | EXIF parsing | `exif ^3.3.0` |
-| ONNX inference | `onnxruntime ^1.4.1` |
+| ONNX inference | `onnxruntime_v2 ^1.23.2+2` |
 | Image processing | `image ^4.3.0` |
 | SVG rendering | `flutter_svg ^2.2.0` |
 | File paths | `path_provider ^2.1.2` |
 | Fonts | DB HelvethaicaMon X (Thai) |
 
-## Related Files
-
-- `model.ipynb` (in parent directory `/Users/nine/Desktop/CMKL/2.2/urd/`) — Jupyter notebook with the full Python pipeline (YOLO, RF-DETR, Depth Pro, PCA measurements, size calculation). The Flutter app replicates this pipeline on-device.
-
 ## Current Limitations
 
-- Chest, Abdominal, and Hip widths all use the same bounding box height value (no PCA-based distinct width measurements yet).
+- Distance/height is manually entered by the user; the on-device geometric auto-estimate exists but is deliberately folded (debug-only, not launched — see "Height/distance input" above).
+- Depth Pro 2 test hook (debug-only, `lib/services/depth_pro_service.dart`): median metric depth inside the RF-DETR mask, EXIF 35mm focal. B 768×576 is bundled (`assets/models/depthpro2-b_768x576.onnx`, 386 MB, research-only license), copied to app storage on first use. Other sizes: export with `../depth/export_depth_pro_2.py` and `adb push` to `Android/data/<appId>/files/depth_models/` (name must end `_<H>x<W>.onnx`).
 - iOS sensor physical size returns `0.0` (AVFoundation lookup incomplete).
-- No on-device depth model — distance must be manually input by the user.
+- Chest/abdominal/hip widths are PCA-derived when a segmentation mask is present; without one (YOLO-only detection) they all fall back to the same bounding-box height value.

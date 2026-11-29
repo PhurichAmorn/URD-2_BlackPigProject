@@ -6,12 +6,16 @@ import 'package:DooMoo/utils/camera_metadata.dart';
 import 'package:DooMoo/utils/pig_measurements.dart';
 import 'package:DooMoo/utils/config.dart';
 import 'package:DooMoo/utils/pig_math.dart';
+import 'package:DooMoo/services/depth_pro_service.dart';
+import 'dart:io';
+import 'dart:math' as math;
 
 class PigInfo extends StatefulWidget {
   final DetectionResult? detectionResult;
   final int? selectedPigIndex;
   final VoidCallback? onReset;
   final CameraMetadata? cameraMetadata;
+  final String? imagePath;
 
   const PigInfo({
     super.key,
@@ -19,6 +23,7 @@ class PigInfo extends StatefulWidget {
     this.selectedPigIndex,
     this.onReset,
     this.cameraMetadata,
+    this.imagePath,
   });
 
   @override
@@ -33,6 +38,80 @@ class _PigInfoState extends State<PigInfo> {
 
   // Toggle for estimation reference - adjustable in debug mode
   bool _useLengthForEstimation = true;
+
+  // Depth Pro 2 (debug only): models pushed via adb, see DepthProService.
+  List<File> _depthModels = [];
+  File? _depthModel;
+  bool _depthRunning = false;
+  String? _depthInfo;
+
+  @override
+  void initState() {
+    super.initState();
+    if (AppConfig.debugMode) _loadDepthModels();
+  }
+
+  Future<void> _loadDepthModels() async {
+    try {
+      final models = await DepthProService.availableModels();
+      if (!mounted) return;
+      setState(() {
+        _depthModels = models;
+        _depthModel = models.isNotEmpty ? models.first : null; // bundled B
+      });
+    } catch (e) {
+      print('Depth model listing failed: $e');
+    }
+  }
+
+  /// Focal length in px from camera metadata (fallback when the photo lacks
+  /// EXIF FocalLengthIn35mmFilm). Sensor long side ↔ image long side.
+  double? _metadataFocalPx() {
+    final m = widget.cameraMetadata;
+    if (m?.focalLength == null ||
+        m?.sensorWidth == null ||
+        m?.sensorHeight == null ||
+        m?.imageWidth == null ||
+        m?.imageHeight == null) return null;
+    final sensorLong = math.max(m!.sensorWidth!, m.sensorHeight!);
+    if (sensorLong <= 0) return null;
+    return m.focalLength! /
+        sensorLong *
+        math.max(m.imageWidth!, m.imageHeight!);
+  }
+
+  Future<void> _depthProEstimate() async {
+    final det = widget.detectionResult!.detections[widget.selectedPigIndex!];
+    if (_depthModel == null || widget.imagePath == null) return;
+    setState(() {
+      _depthRunning = true;
+      _depthInfo = null;
+    });
+    try {
+      final r = await DepthProService.estimate(
+        model: _depthModel!,
+        imagePath: widget.imagePath!,
+        boundingBox: det.boundingBox,
+        mask: det.mask,
+        maskRect: det.maskRect,
+        fallbackFocalPx: _metadataFocalPx(),
+      );
+      print('Depth Pro 2: $r');
+      if (!mounted) return;
+      setState(() {
+        _heightMm = r.meters * 1000;
+        _heightController.text = r.meters.toStringAsFixed(3);
+        _errorText = null;
+        _isAutoEstimated = false;
+        _depthInfo = r.toString();
+      });
+    } catch (e) {
+      print('Depth Pro 2 failed: $e');
+      if (mounted) setState(() => _depthInfo = 'Error: $e');
+    } finally {
+      if (mounted) setState(() => _depthRunning = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -393,6 +472,7 @@ class _PigInfoState extends State<PigInfo> {
               ),
             ),
           ),
+        if (AppConfig.debugMode) _buildDepthProControls(context),
         if (_isAutoEstimated)
           Padding(
             padding: const EdgeInsets.only(top: 6, left: 4),
@@ -407,6 +487,64 @@ class _PigInfoState extends State<PigInfo> {
             ),
           ),
       ],
+    );
+  }
+
+  /// Debug: Depth Pro 2 model picker + run button + timing readout.
+  Widget _buildDepthProControls(BuildContext context) {
+    final small = TextStyle(
+      fontSize: ResponsiveUtils.fontSize(context, 22),
+      color: Color(0xFF5A5A5A),
+    );
+    if (_depthModels.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Text(
+          'Depth Pro 2: no model. adb push <model>_<H>x<W>.onnx to '
+          'Android/data/<appId>/files/depth_models/ then reopen.',
+          style: small,
+        ),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: DropdownButton<File>(
+                  isExpanded: true,
+                  value: _depthModel,
+                  items: [
+                    for (final f in _depthModels)
+                      DropdownMenuItem(
+                        value: f,
+                        child: Text(f.uri.pathSegments.last, style: small),
+                      ),
+                  ],
+                  onChanged: _depthRunning
+                      ? null
+                      : (f) => setState(() => _depthModel = f),
+                ),
+              ),
+              SizedBox(width: 8),
+              ElevatedButton(
+                onPressed: _depthRunning ? null : _depthProEstimate,
+                child: _depthRunning
+                    ? SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text('Depth Pro 2', style: small),
+              ),
+            ],
+          ),
+          if (_depthInfo != null) Text(_depthInfo!, style: small),
+        ],
+      ),
     );
   }
 
