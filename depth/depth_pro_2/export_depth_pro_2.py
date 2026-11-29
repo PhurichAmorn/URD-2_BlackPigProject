@@ -1,6 +1,6 @@
 """Export Depth Pro 2 for DooMoo (onnxruntime). Needs: pip install git+https://github.com/apple-aiml-research/ml-depth-pro-2 onnx onnxruntime onnxscript
 Export Depth Pro 2 (image mode, no FOV head) to ONNX at a fixed portrait size.
-usage: python export_onnx.py s|b H W  -> depthpro2-{s}_{H}x{W}.onnx
+usage: python export_depth_pro_2.py s|b H W  -> depthpro2-{s}_{H}x{W}.onnx
 Output: focal-normalized inverse depth (1,1,H,W). Metric depth = f_px / (W * inv).
 """
 import sys, time

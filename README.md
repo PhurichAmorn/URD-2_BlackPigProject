@@ -61,11 +61,12 @@ Smartphone photo → Pig detection → Segmentation → Length measurement
 
 ```
 ├── DooMoo/             # Flutter Android app (the mobile application)
-├── pig_segmentation/   # AI model training notebooks
-├── measure_length/     # Measurement algorithms
-├── transform_model/    # Weight regression model
-├── depth-estimation/   # Depth estimation experiments
-└── transform/          # Perspective correction
+├── segmentation/       # RF-DETR segmentation training notebooks + dataset
+├── measurement/        # Body length/width measurement from the mask
+├── depth/              # Camera-height experiments (Depth Pro, Depth Anything v2, Depth Pro 2)
+├── classification/     # Breed classification (experimental)
+├── camera_metadata/    # EXIF / camera metadata scripts
+└── model_conversion/   # PyTorch → ONNX → TFLite conversion experiments
 ```
 
 ---

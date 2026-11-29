@@ -29,7 +29,7 @@ else:
     print("Using CPU")
 
 # --- Load and resize image ---
-image_path = "../../images/height0.838m.jpg"  # 1.43 0.75
+image_path = "../../../images/height0.838m.jpg"  # 1.43 0.75
 image_pil = Image.open(image_path).convert("RGB")
 image_pil.thumbnail((640, 640))
 image = np.array(image_pil)

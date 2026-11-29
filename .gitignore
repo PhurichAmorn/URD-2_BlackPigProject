@@ -12,19 +12,19 @@ convert_mobile.py
 *.pth
 *.pt
 sam_vit_h_4b8939.pth
-/measure_length/sam_b.pt
-/measure_length/yolov8n.pt
-pig_segmentation/segment/checkpoints/depth_pro.pt
-pig_segmentation/segment/saved_models/
-pig_segmentation/segment/best_pig_segmentation_model_lastest.pth
-pig_segmentation/segment/best_model.pth
-pig_segmentation/segment/checkpoint_best_total.pth
+/measurement/sam_b.pt
+/measurement/yolov8n.pt
+segmentation/checkpoints/depth_pro.pt
+segmentation/saved_models/
+segmentation/best_pig_segmentation_model_lastest.pth
+segmentation/best_model.pth
+segmentation/checkpoint_best_total.pth
 best_pig_segmentation_model.pth
 segment_model.pth
-depth-estimation/checkpoints/depth_pro.pt
+depth/depth_pro/checkpoints/depth_pro.pt
 
 # Large dataset / image folders
-pig_segmentation/segment/supervisely/
+segmentation/supervisely/
 
 # Loose test images
 blackpig1.jpg

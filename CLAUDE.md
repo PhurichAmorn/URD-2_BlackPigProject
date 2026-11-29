@@ -16,19 +16,17 @@ Top-down camera image
         ↓
 [2] RF-DETR                → Instance segmentation mask — pig_detector.dart
         ↓
-[3] pig_segmentation/      → Segmentation training notebooks
+[3] segmentation/          → Segmentation training notebooks
         ↓
-[4] transform/             → Perspective correction / homography
+[4] measurement/           → Pixel-space length & width from mask
         ↓
-[5] measure_length/        → Pixel-space length & width from mask
-        ↓
-[6] transform_model/       → Regression → predicted weight (kg)
+[5] PigMath (DooMoo/lib/utils/pig_math.dart) → Regression → predicted weight (kg)
         ↓
 [DooMoo/]                  → Flutter app — assembles the pipeline
 ```
 
 **Note:** YOLOv8 does initial detection, RF-DETR runs segmentation on each cropped region.
-`pig_classification/` (breed classification) is experimental / not deployed in the app yet.
+`classification/` (breed classification) is experimental / not deployed in the app yet.
 
 ### What Is NOT Yet Implemented ❌
 
@@ -52,12 +50,12 @@ URD-2_BlackPigProject/
 │   ├── lib/                 # Dart source code
 │   ├── android/             # Android native (Kotlin/Java + C/C++)
 │   └── assets/              # Model files go here (.tflite or .onnx)
-├── depth-estimation/        # Python notebooks — model experiments
-├── measure_length/          # Length/width calculation notebooks
-├── pig_classification/      # Classification training notebooks
-├── pig_segmentation/        # Segmentation training notebooks
-├── transform/               # Perspective transform notebooks
-└── transform_model/         # Weight regression notebooks
+├── depth/                   # Depth experiments: depth_pro/, depth_anything_v2/, depth_pro_2/
+├── measurement/             # Length/width calculation notebooks
+├── classification/          # Classification training notebooks
+├── segmentation/            # Segmentation training notebooks + dataset
+├── camera_metadata/         # EXIF / camera metadata scripts
+└── model_conversion/        # PyTorch → ONNX → TFLite conversion experiments
 ```
 
 ---
@@ -94,7 +92,7 @@ distance_m = (real_pig_length_mm × focal_length_px) / pixel_pig_length
 
 - `real_pig_length_mm` → from breed classification output (known average per breed)
 - `focal_length_px` → from Android `Camera2` API or calibration
-- `pixel_pig_length` → from segmentation mask bounding box (already computed in `measure_length/`)
+- `pixel_pig_length` → from segmentation mask bounding box (already computed in `measurement/`)
 
 **Steps to implement:**
 1. Read focal length from Android `Camera2` API (`CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS`)
@@ -124,7 +122,7 @@ Use **Depth Anything v2 Small** quantized to **TFLite INT8** as a fallback when 
 
 **Steps to implement:**
 
-**Python side (`depth-estimation/`):**
+**Python side (`depth/depth_anything_v2/`):**
 1. Export Depth Anything v2 Small to ONNX
 2. Convert ONNX → TFLite using `onnx-tf` + `tf.lite.TFLiteConverter`
 3. Apply INT8 post-training quantization with representative dataset
@@ -141,8 +139,8 @@ Use **Depth Anything v2 Small** quantized to **TFLite INT8** as a fallback when 
 7. Return distance in meters
 
 **Files to create/modify:**
-- `depth-estimation/export_depth_model.ipynb` — export + quantize pipeline
-- `depth-estimation/validate_depth_model.ipynb` — accuracy vs laser ground truth
+- `depth/depth_anything_v2/export_to_onnx.py` — export + quantize pipeline
+- `depth/depth_anything_v2/validate_depth_model.ipynb` — accuracy vs laser ground truth
 - `DooMoo/lib/services/depth_model_service.dart` — TFLite inference wrapper
 - `DooMoo/assets/depth_anything_v2_small_int8.tflite` — model file
 
@@ -195,7 +193,7 @@ const Map<String, double> breedRealLengthMm = {
 
 ## Validation / Testing
 
-Create a validation notebook at `depth-estimation/validate_depth_model.ipynb` that:
+Create a validation notebook at `depth/depth_anything_v2/validate_depth_model.ipynb` that:
 
 1. Loads test images with known laser-measured distances
 2. Runs both Approach A and Approach B
@@ -209,7 +207,7 @@ Target accuracy: **MAE < 15 cm** vs laser measurement.
 
 ## Key Integration Point
 
-The distance value must plug into the existing weight regression pipeline. Find where `measure_length` output feeds into `transform_model` and add the distance as an additional input feature:
+The distance value must plug into the existing weight regression pipeline. Find where `measurement` output feeds into the weight regression (`PigMath.estimateWeight`) and add the distance as an additional input feature:
 
 ```python
 # Current (in regression model)
@@ -219,7 +217,7 @@ features = [pig_length_px, pig_width_px]
 features = [pig_length_px, pig_width_px, distance_m]
 ```
 
-Check `transform_model/` notebooks to see the current feature vector and update accordingly.
+Check `PigMath.estimateWeight` to see the current feature vector and update accordingly.
 
 ---
 
@@ -250,8 +248,8 @@ dependencies:
 
 ## What to Deliver
 
-1. `depth-estimation/export_depth_model.ipynb` — model export + INT8 quantization
-2. `depth-estimation/validate_depth_model.ipynb` — accuracy validation vs laser
+1. `depth/depth_anything_v2/export_to_onnx.py` — model export + INT8 quantization
+2. `depth/depth_anything_v2/validate_depth_model.ipynb` — accuracy validation vs laser
 3. `DooMoo/android/app/src/main/kotlin/.../CameraCalibration.kt` — focal length from Camera2
 4. `DooMoo/lib/services/depth_service.dart` — unified distance service (geo + model)
 5. `DooMoo/lib/services/depth_model_service.dart` — TFLite depth model wrapper
@@ -263,7 +261,7 @@ dependencies:
 
 ## Notes for Claude Code
 
-- Always check existing files before creating new ones — the segmentation and measure_length modules already extract mask dimensions, reuse them
+- Always check existing files before creating new ones — the segmentation and measurement modules already extract mask dimensions, reuse them
 - The app is Flutter — write Dart code for the service layer, Kotlin only for Camera2 API access
 - TFLite is preferred over ONNX Runtime for Android because it's lighter and already likely used in the project
 - Do not add internet permissions or any network calls — the app must stay offline

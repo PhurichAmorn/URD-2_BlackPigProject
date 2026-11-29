@@ -136,6 +136,6 @@ No external state management library. Pages use minimal `StatefulWidget`. Data i
 ## Current Limitations
 
 - Distance/height is manually entered by the user; the on-device geometric auto-estimate exists but is deliberately folded (debug-only, not launched — see "Height/distance input" above).
-- Depth Pro 2 test hook (debug-only, `lib/services/depth_pro_service.dart`): median metric depth inside the RF-DETR mask, EXIF 35mm focal. B 768×576 is bundled (`assets/models/depthpro2-b_768x576.onnx`, 386 MB, research-only license), copied to app storage on first use. Other sizes: export with `../depth/export_depth_pro_2.py` and `adb push` to `Android/data/<appId>/files/depth_models/` (name must end `_<H>x<W>.onnx`).
+- Depth Pro 2 test hook (debug-only, `lib/services/depth_pro_service.dart`): median metric depth inside the RF-DETR mask, EXIF 35mm focal. B 768×576 is bundled (`assets/models/depthpro2-b_768x576.onnx`, 386 MB, research-only license), copied to app storage on first use. Other sizes: export with `../depth/depth_pro_2/export_depth_pro_2.py` and `adb push` to `Android/data/<appId>/files/depth_models/` (name must end `_<H>x<W>.onnx`).
 - iOS sensor physical size returns `0.0` (AVFoundation lookup incomplete).
 - Chest/abdominal/hip widths are PCA-derived when a segmentation mask is present; without one (YOLO-only detection) they all fall back to the same bounding-box height value.

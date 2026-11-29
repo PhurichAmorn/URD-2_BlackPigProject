@@ -41,13 +41,17 @@ URD-2_BlackPigProject/
 │   ├── assets/              # ONNX models, icons, fonts
 │   └── test/                # Unit tests
 │
-├── pig_classification/      # Breed classification (experimental)
-├── pig_segmentation/        # RF-DETR segmentation training notebooks
-├── transform/               # Homography / perspective correction notebooks
-├── measure_length/          # Pixel-space length calculation notebooks
-├── transform_model/         # Weight regression training notebooks
-├── depth-estimation/        # Depth model experiments
-└── depth/                   # ONNX export & validation scripts
+├── segmentation/            # RF-DETR segmentation training notebooks + dataset
+├── measurement/             # Pixel-space length/width calculation notebooks
+├── depth/                   # Camera-height experiments
+│   ├── depth_pro/           #   Depth Pro v1 click-to-read test
+│   ├── depth_anything_v2/   #   DA-v2 ONNX export + validation
+│   └── depth_pro_2/         #   Depth Pro 2 ONNX export + accuracy eval (app debug hook)
+├── classification/          # Breed classification (experimental)
+├── camera_metadata/         # EXIF / camera metadata scripts
+└── model_conversion/        # PyTorch → ONNX → TFLite conversion experiments
+    ├── onnx_to_tflite/
+    └── deeplab_to_tflite/
 ```
 
 ---
@@ -161,12 +165,12 @@ All in cm.
 
 | Directory | Purpose |
 |---|---|
-| `pig_segmentation/` | RF-DETR segmentation training |
-| `transform/` | Homography / perspective correction |
-| `measure_length/` | Pixel-space length calculations |
-| `transform_model/` | Weight regression model training |
-| `depth-estimation/` | Depth model experiments & validation |
-| `pig_classification/` | Breed classification (experimental) |
+| `segmentation/` | RF-DETR segmentation training |
+| `measurement/` | Pixel-space length calculations |
+| `depth/` | Depth model experiments & validation |
+| `classification/` | Breed classification (experimental) |
+| `camera_metadata/` | EXIF / camera metadata scripts |
+| `model_conversion/` | PyTorch → ONNX → TFLite conversion |
 
 ---
 

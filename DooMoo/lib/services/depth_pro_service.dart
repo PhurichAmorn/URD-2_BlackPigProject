@@ -16,7 +16,7 @@ import 'package:path_provider/path_provider.dart';
 /// app storage once (ORT needs a real file; avoids holding 386 MB in Dart memory).
 /// Extra models can still be pushed for comparison:
 ///   adb push depthpro2-l_768x576.onnx /sdcard/Android/data/<appId>/files/depth_models/
-/// Export with `depth/export_depth_pro_2.py`; name must end in `_<H>x<W>.onnx`.
+/// Export with `depth/depth_pro_2/export_depth_pro_2.py`; name must end in `_<H>x<W>.onnx`.
 ///
 /// Output of the ONNX model is focal-normalised inverse depth `inv` (1,1,H,W);
 /// metric depth = f_px(model input) / (W * inv).
