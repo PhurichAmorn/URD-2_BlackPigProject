@@ -57,7 +57,7 @@ MyApp
 - `lib/components/` — Widget components scoped by page (`HomePage/`, `DetailsPage/`)
 - `lib/services/` — `yolo_detector.dart` (YOLOv8 ONNX detection), `pig_detector.dart` (RF-DETR ONNX segmentation)
 - `lib/models/` — `detection_result.dart` (PigDetection, DetectionResult)
-- `lib/utils/` — `camera_metadata.dart` (EXIF + platform channel), `pig_measurements.dart` (PCA-based length/width extraction from mask), `pig_math.dart` (pinhole-camera conversions + weight regression), `image_preprocessing.dart`, `responsive.dart`, `config.dart` (`AppConfig`), `flavor.dart` (`Flavor`)
+- `lib/utils/` — `camera_metadata.dart` (EXIF + platform channel), `pig_measurements.dart` (PCA-based length/width extraction from mask), `pig_math.dart` (pinhole-camera conversions + weight regression), `coordinate_utils.dart` (YOLO box → image pixels), `image_preprocessing.dart`, `responsive.dart`, `config.dart` (`AppConfig`), `flavor.dart` (`Flavor`)
 
 ### Pig Detection Pipeline
 
