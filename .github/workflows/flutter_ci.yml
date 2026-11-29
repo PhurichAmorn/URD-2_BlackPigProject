@@ -31,6 +31,7 @@ jobs:
           mkdir -p assets/models
           touch assets/models/rf_detr_pig.onnx
           touch assets/models/yolov8_pig.onnx
+          touch assets/models/depthpro2-b_768x576.onnx
 
       - name: Verify formatting
         run: dart format --output=none --set-exit-if-changed .
