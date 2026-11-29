@@ -82,3 +82,27 @@ Smartphone photo → Pig detection → Segmentation → Length measurement
 | All AI runs on-device | No server, no cloud |
 
 ---
+
+## Citation
+
+If you refer to this work, please cite:
+
+> P. Noomkan, P. Amornnara, T. Thanasuwanditee, C. Sevikul, P. Srisuwantat and B. Changaival, "A Lightweight Smartphone-Based System for Contactless Pig Weight Estimation," *2026 23rd International Joint Conference on Computer Science and Software Engineering (JCSSE)*, 2026.
+
+```bibtex
+@inproceedings{noomkan2026doomoo,
+  title     = {A Lightweight Smartphone-Based System for Contactless Pig Weight Estimation},
+  author    = {Noomkan, Phasin and Amornnara, Phurich and Thanasuwanditee, Thanakit and
+               Sevikul, Chayenchanadhip and Srisuwantat, Puttipong and Changaival, Boonyarit},
+  booktitle = {2026 23rd International Joint Conference on Computer Science and Software Engineering (JCSSE)},
+  year      = {2026}
+}
+```
+
+---
+
+## License
+
+Copyright © 2025–2026 Phurich Amornnara (CMKL University, Thailand); Boonyarit Changaival (KMUTT, Thailand); Thanakit Thanasuwanditee, Puttipong Srisuwantat, Chayenchanadhip Sevikul and Phasin Noomkan (CMKL University, Thailand); CMKL University and KMUTT. **All rights reserved.**
+
+This repository is public for research transparency. No permission is granted to use, copy, modify or redistribute the code, models or dataset without written permission from the authors. See [LICENSE](LICENSE). Third-party components keep their own licenses; see [NOTICE](NOTICE).

@@ -1,0 +1,32 @@
+Third-party components
+
+This project includes or depends on the following third-party work. Each
+remains under its own license; the "All rights reserved" notice in LICENSE
+covers only the project's original work.
+
+- Ultralytics YOLOv8 (pig detection, classification experiments)
+  License: AGPL-3.0 - https://github.com/ultralytics/ultralytics
+  Note: models trained with Ultralytics are subject to AGPL-3.0 unless an
+  Ultralytics Enterprise License is obtained. Distributing the app outside
+  the research team triggers AGPL-3.0 obligations.
+
+- RF-DETR (pig segmentation)
+  License: Apache-2.0 - https://github.com/roboflow/rf-detr
+
+- Depth Pro 2 / Depth Pro (Apple) - experimental depth estimation
+  Code and weights under Apple's licenses (see LICENSE / LICENSE_MODEL in each
+  upstream repo); the weights are research use only, non-commercial.
+  Weights are NOT included in this repository.
+  https://github.com/apple-aiml-research/ml-depth-pro-2
+  https://github.com/apple/ml-depth-pro
+
+- Depth Anything V2 (experimental depth estimation)
+  https://github.com/DepthAnything/Depth-Anything-V2 (see upstream for the
+  license of each model size)
+
+- ONNX Runtime - MIT - https://github.com/microsoft/onnxruntime
+- Flutter and Dart packages - see DooMoo/pubspec.lock for each package's license.
+
+- DB HelvethaicaMon X font (DooMoo/fonts/) - third-party commercial Thai font.
+  Not covered by this project's copyright; any reuse is subject to the font
+  vendor's license terms.
