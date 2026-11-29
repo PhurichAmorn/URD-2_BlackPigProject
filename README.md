@@ -103,6 +103,6 @@ If you refer to this work, please cite:
 
 ## License
 
-Copyright © 2025–2026 Phurich Amornnara (CMKL University, Thailand); Boonyarit Changaival (KMUTT, Thailand); Thanakit Thanasuwanditee, Puttipong Srisuwantat, Chayenchanadhip Sevikul and Phasin Noomkan (CMKL University, Thailand); CMKL University and KMUTT. **All rights reserved.**
+Copyright © 2025–2026 Phurich Amornnara, Boonyarit Changaival, Thanakit Thanasuwanditee, Puttipong Srisuwantat, Chayenchanadhip Sevikul, Phasin Noomkan, CMKL University and KMUTT. **All rights reserved.**
 
 This repository is public for research transparency. No permission is granted to use, copy, modify or redistribute the code, models or dataset without written permission from the authors. See [LICENSE](LICENSE). Third-party components keep their own licenses; see [NOTICE](NOTICE).
